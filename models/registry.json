@@ -1,0 +1,40 @@
+{
+  "_comment": "Model registry for MicroHealthLLC-Lab/custom-tv. Each TV the launcher is installed on is matched here so it gets the right Tizen settings. Match is by the internal platform code the TV reports as `model` (e.g. 20_NIKEM_QTV) first, then by a `modelName` prefix (e.g. QN65Q90T), then the `generic` fallback. See models/README.md to add a model. All Tizen TV web apps author at 1920x1080 and the TV scales to the panel's native resolution, so `authorResolution` is the same for 4K sets; `nativeResolution` is recorded for reference only.",
+  "schema": 1,
+  "profiles": {
+    "generic": {
+      "status": "fallback",
+      "label": "Generic Tizen TV (2018+)",
+      "minTizen": "4.0",
+      "requiredApiVersion": "2.3",
+      "authorResolution": "1920x1080",
+      "nativeResolution": "unknown",
+      "hdmiInputs": 4,
+      "inputSwitch": "tvwindow.setSource",
+      "notes": "Default for any TV not explicitly listed. Uses only APIs stable since Tizen 4.0. Confirm HDMI switching and app launch after install, then promote to a tested entry."
+    },
+    "nikem": {
+      "status": "tested",
+      "label": "Samsung 2020 QLED (NIKEM / Tizen 5.5)",
+      "platformCode": "NIKEM",
+      "year": 2020,
+      "tizen": "5.5",
+      "requiredApiVersion": "2.3",
+      "authorResolution": "1920x1080",
+      "nativeResolution": "3840x2160",
+      "hdmiInputs": 4,
+      "inputSwitch": "tvwindow.setSource",
+      "exampleModels": ["QN65Q90TAFXZA", "QN55Q80TAFXZA", "QN75Q90TAFXZA"],
+      "verifiedOn": "QN65Q90TAFXZA (reported model 20_NIKEM_QTV, 3840x2160)",
+      "notes": "Verified against a live QN65Q90TAFXZA. Standard HDMI switch and app-launch APIs present."
+    }
+  },
+  "match": {
+    "byModelCode": {
+      "20_NIKEM_QTV": "nikem",
+      "20_NIKEM": "nikem"
+    },
+    "byModelNamePrefix": {},
+    "_note_byModelNamePrefix": "Add a prefix here only when it uniquely identifies a platform. Samsung US model names (QN..., UN...) do not encode the year, so no prefix is mapped by default; unknown models resolve to the generic profile, and detect-model.sh prints the reported model code so a new tested entry can be added."
+  }
+}

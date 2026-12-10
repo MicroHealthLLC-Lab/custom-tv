@@ -271,7 +271,7 @@
         I.weather(wd.kind, true) + '<div class="fc-label">' + wd.label + '</div>' +
         '<div class="fc-temps"><b>' + temp(d.max) + '</b><span>' + temp(d.min) + '</span></div>' +
         '<div class="fc-bar"><i style="left:' + left + '%;width:' + width + '%"></i></div>' +
-        '<div class="fc-pop">' + I.ui.drop + (d.pop == null ? '–' : d.pop + '%') + '</div></div>';
+        '<div class="fc-pop">' + I.ui.drop + (d.pop == null ? '–' : Math.max(0, Math.min(100, Math.round(Number(d.pop)))) + '%') + '</div></div>';
     }).join('');
     var c = weather.current, t = today(now) || days[0];
     $('fcFacts').innerHTML = [
