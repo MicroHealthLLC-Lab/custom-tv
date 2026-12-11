@@ -482,6 +482,17 @@
     renderAll();
     loadApps();
     refreshWeather(false);
+    // Geolocate the TV by IP so weather follows wherever it is; falls back to config location.
+    if (CFG.geolocate !== false && window.TVGeo) {
+      window.TVGeo.locate(function (loc) {
+        if (!loc) return;
+        CFG.location = loc;
+        $('place').textContent = loc.name;
+        skyKey = '';
+        refreshWeather(true);
+        renderAll();
+      });
+    }
     if (q && q.get('open')) setTimeout(function () { openOverlay(q.get('open')); }, 300);
     setInterval(function () { renderClock(new Date()); renderSky(new Date()); }, 5000);
     setInterval(function () { refreshWeather(false); renderWeather(); }, 60e3);

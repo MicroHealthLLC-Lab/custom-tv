@@ -5,6 +5,28 @@
   var isTizen = typeof window.tizen !== 'undefined' && window.tizen.application;
   var homeApps = window.TV_HOME_CONFIG.homeApps;
 
+  // Recognised consumer streaming/media apps. Samsung reports many of these as hidden
+  // (show=false) to third-party apps, so the home screen would otherwise look empty. We surface
+  // any installed app whose id or name matches, with a clean display name. Portable across models.
+  var MEDIA = [
+    ['netflix', 'Netflix'], ['tizenyoutube', 'YouTube'], ['cobalt-yt', 'YouTube'], ['youtube', 'YouTube'],
+    ['primevideo', 'Prime Video'], ['prime video', 'Prime Video'], ['disneyplus', 'Disney+'], ['disney+', 'Disney+'],
+    ['disneynow', 'DisneyNOW'], ['hulu', 'Hulu'], ['hbonow', 'Max'], ['hbomax', 'Max'], ['hbo max', 'Max'],
+    ['peacock', 'Peacock'], ['aria-dummy', 'Apple TV'], ['aria-video', 'Apple TV'], ['apple tv', 'Apple TV'],
+    ['apple-music', 'Apple Music'], ['apple music', 'Apple Music'], ['espn', 'ESPN'], ['tubi', 'Tubi'],
+    ['pluto', 'Pluto TV'], ['.plex', 'Plex'], ['sling', 'Sling TV'], ['spotify', 'Spotify'],
+    ['paramount', 'Paramount+'], ['viaplay', 'Viaplay'], ['.apm', 'Amazon Music'], ['amazon music', 'Amazon Music'],
+    ['knox-browser', 'Internet'], ['crunchyroll', 'Crunchyroll'], ['twitch', 'Twitch'], ['fubo', 'Fubo'],
+    ['starz', 'Starz'], ['showtime', 'Showtime'], ['max.', 'Max']
+  ];
+  var SKIP = /service|bgservice|background|autofill|-engine|lib-aria|\bpreview\b|companion|syncplayer|cwservice|worker|beamctv|testbg|-fw|notification|discovery|category/;
+  function mediaName(a) {
+    var hay = ((a.id || '') + ' ' + (a.name || '')).toLowerCase();
+    if (SKIP.test(hay)) return null;
+    for (var i = 0; i < MEDIA.length; i++) if (hay.indexOf(MEDIA[i][0]) >= 0) return MEDIA[i][1];
+    return null;
+  }
+
   function tr(key, values) {
     if (window.TVI18n) return window.TVI18n.text(key, values);
     return key.replace('{name}', values ? values.name : '{name}');
@@ -48,10 +70,11 @@
       tizen.application.getAppsInfo(function (infos) {
         var me = selfId();
         var apps = infos.filter(function (a) {
-          return a.id !== me && (a.show || homeApps.some(function (h) { return h.id === a.id; }));
+          return a.id !== me && (a.show || mediaName(a) || homeApps.some(function (h) { return h.id === a.id; }));
         }).map(function (a) {
           var home = homeApps.filter(function (h) { return h.id === a.id; })[0];
-          return { id: a.id, name: home ? home.name : a.name, icon: home ? home.icon : iconUrl(a.iconPath) };
+          var mn = mediaName(a);
+          return { id: a.id, name: home ? home.name : (mn || a.name), icon: (home && home.icon) ? home.icon : iconUrl(a.iconPath) };
         });
         resolve(apps.concat(homeApps.filter(function (a) { return a.source; })));
       }, function (err) { reject(new Error(err && err.message || 'Could not read installed apps')); });

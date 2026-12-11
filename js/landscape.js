@@ -23,7 +23,7 @@
     if (key === requested) return;
     requested = key;
     var ticket = ++generation, image = new Image();
-    var url = 'css/landscapes/' + scene.asset + '.png';
+    var url = 'css/landscapes/' + scene.asset + '.jpg';
     image.onload = function () {
       if (ticket !== generation) return;
       var layers = element.querySelectorAll('.landscape-layer'), next = current === 0 ? 1 : 0;
