@@ -5,25 +5,53 @@
   var isTizen = typeof window.tizen !== 'undefined' && window.tizen.application;
   var homeApps = window.TV_HOME_CONFIG.homeApps;
 
-  // Recognised consumer streaming/media apps. Samsung reports many of these as hidden
-  // (show=false) to third-party apps, so the home screen would otherwise look empty. We surface
-  // any installed app whose id or name matches, with a clean display name. Portable across models.
-  var MEDIA = [
-    ['netflix', 'Netflix'], ['tizenyoutube', 'YouTube'], ['cobalt-yt', 'YouTube'], ['youtube', 'YouTube'],
-    ['primevideo', 'Prime Video'], ['prime video', 'Prime Video'], ['disneyplus', 'Disney+'], ['disney+', 'Disney+'],
-    ['disneynow', 'DisneyNOW'], ['hulu', 'Hulu'], ['hbonow', 'Max'], ['hbomax', 'Max'], ['hbo max', 'Max'],
-    ['peacock', 'Peacock'], ['aria-dummy', 'Apple TV'], ['aria-video', 'Apple TV'], ['apple tv', 'Apple TV'],
-    ['apple-music', 'Apple Music'], ['apple music', 'Apple Music'], ['espn', 'ESPN'], ['tubi', 'Tubi'],
-    ['pluto', 'Pluto TV'], ['.plex', 'Plex'], ['sling', 'Sling TV'], ['spotify', 'Spotify'],
-    ['paramount', 'Paramount+'], ['viaplay', 'Viaplay'], ['.apm', 'Amazon Music'], ['amazon music', 'Amazon Music'],
-    ['knox-browser', 'Internet'], ['crunchyroll', 'Crunchyroll'], ['twitch', 'Twitch'], ['fubo', 'Fubo'],
-    ['starz', 'Starz'], ['showtime', 'Showtime'], ['max.', 'Max']
+  // A Samsung TV reports hundreds of installed packages (services, stubs, regional bloat, and
+  // several hidden copies of each streaming app). Showing them all makes Home unusable. Instead we
+  // surface only a curated set of recognised consumer apps, one tile per app, with a clean name and
+  // a readable branded tile. SKIP drops anything system/background; RULES maps a package to a
+  // canonical app (families split so YouTube, YouTube Kids and YouTube TV don't all read "YouTube").
+  var SKIP = /service|daemon|agent|provider|framework|\bfw\b|-fw\b|engine|plugin|widget|bgservice|background|autofill|companion|syncplayer|cwservice|worker|beamctv|testbg|notification|category|settings|security|smart_|smarthub|eden|coba|iot-|bixby|gallery|e-?manual|magicinfo|cpref|preview|libaria|lib-aria|-ariafw|tv-?viewer|screen-?share|multiview|simplink|mediaoffload|unifiedsearch/;
+  // [ test over id+name, canonical name, text colour, tile colour ]
+  var RULES = [
+    [/youtube.?kids|youtubekids/, 'YouTube Kids', '#ff0000', '#ffffff'],
+    [/youtube.?tv|youtubetv/, 'YouTube TV', '#ffffff', '#ff0000'],
+    [/youtube.?music|youtubemusic/, 'YouTube Music', '#ff0000', '#ffffff'],
+    [/youtube|tizenyoutube|cobalt-yt/, 'YouTube', '#ff0000', '#ffffff'],
+    [/netflix/, 'Netflix', '#e50914', '#000000'],
+    [/primevideo|prime.?video|amazon.*video/, 'Prime Video', '#1ad4fb', '#00050d'],
+    [/disney.?plus|disney\+/, 'Disney+', '#ffffff', '#0c204a'],
+    [/disneynow/, 'DisneyNOW', '#ffffff', '#1b2a4a'],
+    [/hulu/, 'Hulu', '#1ce783', '#0b0c0f'],
+    [/hbomax|hbonow|hbogo|\bhbo\b|\bmax\b|wbd/, 'Max', '#ffffff', '#30117a'],
+    [/peacock/, 'Peacock', '#ffffff', '#05060a'],
+    [/apple.?tv|appletv|aria-dummy|aria-video|\baria\b/, 'Apple TV', '#ffffff', '#0a0a0a'],
+    [/apple.?music/, 'Apple Music', '#ffffff', '#fa2d48'],
+    [/paramount/, 'Paramount+', '#ffffff', '#0064ff'],
+    [/\bespn\b/, 'ESPN', '#ffffff', '#c20a0a'],
+    [/spotify/, 'Spotify', '#1ed760', '#0a0a0a'],
+    [/pandora/, 'Pandora', '#ffffff', '#3668ff'],
+    [/tubi/, 'Tubi', '#ffffff', '#7a08ff'],
+    [/pluto/, 'Pluto TV', '#ffffff', '#1a0a66'],
+    [/\bplex\b|\.plex/, 'Plex', '#e5a00d', '#1b1b1b'],
+    [/sling/, 'Sling TV', '#ffffff', '#0a0a0a'],
+    [/\bapm\b|amazon.?music/, 'Amazon Music', '#25d1da', '#05060a'],
+    [/crunchyroll/, 'Crunchyroll', '#ffffff', '#f47521'],
+    [/\btwitch\b/, 'Twitch', '#ffffff', '#9146ff'],
+    [/fubo/, 'Fubo', '#ffffff', '#e8330a'],
+    [/\bstarz\b/, 'Starz', '#ffffff', '#0a0a0a'],
+    [/showtime/, 'Showtime', '#ffffff', '#c20000'],
+    [/discovery\+|discoveryplus/, 'Discovery+', '#ffffff', '#1267ff'],
+    [/britbox/, 'BritBox', '#ffffff', '#1b1b6b'],
+    [/\bvudu\b|fandango/, 'Vudu', '#ffffff', '#3b5bdb'],
+    [/philo/, 'Philo', '#ffffff', '#ec0a74'],
+    [/amc\+|amcplus/, 'AMC+', '#ffffff', '#0a0a0a'],
+    [/viaplay/, 'Viaplay', '#ffffff', '#e8120a'],
+    [/knox-browser|web.?browser|\binternet\b/, 'Internet', '#ffffff', '#2b5bd7']
   ];
-  var SKIP = /service|bgservice|background|autofill|-engine|lib-aria|\bpreview\b|companion|syncplayer|cwservice|worker|beamctv|testbg|-fw|notification|discovery|category/;
-  function mediaName(a) {
+  function classify(a) {
     var hay = ((a.id || '') + ' ' + (a.name || '')).toLowerCase();
     if (SKIP.test(hay)) return null;
-    for (var i = 0; i < MEDIA.length; i++) if (hay.indexOf(MEDIA[i][0]) >= 0) return MEDIA[i][1];
+    for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(hay)) return RULES[i];
     return null;
   }
 
@@ -69,14 +97,28 @@
     return new Promise(function (resolve, reject) {
       tizen.application.getAppsInfo(function (infos) {
         var me = selfId();
-        var apps = infos.filter(function (a) {
-          return a.id !== me && (a.show || mediaName(a) || homeApps.some(function (h) { return h.id === a.id; }));
-        }).map(function (a) {
-          var home = homeApps.filter(function (h) { return h.id === a.id; })[0];
-          var mn = mediaName(a);
-          return { id: a.id, name: home ? home.name : (mn || a.name), icon: (home && home.icon) ? home.icon : iconUrl(a.iconPath) };
+        // One entry per canonical app. When several packages match (hidden stubs + the real app),
+        // keep the best: a visible package wins, then the one with a real name.
+        var best = {};
+        infos.forEach(function (a) {
+          if (a.id === me) return;
+          var rule = classify(a);
+          if (!rule) return;
+          var name = rule[1], cur = best[name];
+          var better = !cur || (a.show && !cur.show) ||
+            (!!a.show === !!cur.show && (a.name || '').length > (cur.name || '').length);
+          if (better) best[name] = { id: a.id, name: name, rawName: a.name, show: a.show, rule: rule };
         });
-        resolve(apps.concat(homeApps.filter(function (a) { return a.source; })));
+        var curated = Object.keys(best).map(function (n) {
+          var b = best[n];
+          return { id: b.id, name: b.name, icon: sampleIcon(b.name, b.rule[2], b.rule[3]), sample: true };
+        });
+        // Add anything the owner pinned in config (apps or HDMI/input sources) that isn't already shown.
+        homeApps.forEach(function (h) {
+          if (!curated.some(function (c) { return c.id === h.id; }))
+            curated.push({ id: h.id, name: h.name, icon: h.icon, source: h.source, sample: !!h.icon });
+        });
+        resolve(curated);
       }, function (err) { reject(new Error(err && err.message || 'Could not read installed apps')); });
     });
   }

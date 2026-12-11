@@ -26,25 +26,25 @@ svg { display: block; }
 canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
 /* ---------- background ---------- */
-#landscape, .landscape-layer, .landscape-haze { position: absolute; inset: 0; pointer-events: none; }
+#landscape, .landscape-layer, .landscape-haze { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
 .landscape-layer { background-position: center; background-size: cover; opacity: 0; transition: opacity 1s ease; }
 .landscape-haze { transition: background 1s ease; }
 #landscape[data-weather='fog'] .landscape-haze { background: linear-gradient(180deg, rgba(166, 182, 188, 0.12), rgba(166, 182, 188, 0.38)); }
 #landscape[data-weather='storm'] .landscape-haze { background: rgba(10, 18, 30, 0.18); }
 
 .scrim {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background:
     linear-gradient(90deg, rgba(3, 6, 13, 0.62) 0%, rgba(3, 6, 13, 0.22) 42%, rgba(3, 6, 13, 0) 68%),
     linear-gradient(180deg, rgba(3, 6, 13, 0.42) 0%, rgba(3, 6, 13, 0) 24%, rgba(3, 6, 13, 0.08) 48%, rgba(3, 6, 13, 0.78) 100%);
   transition: opacity 0.6s ease;
 }
 
-.flash { position: absolute; inset: 0; background: rgba(225, 232, 255, 0.55); opacity: 0; pointer-events: none; }
+.flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(225, 232, 255, 0.55); opacity: 0; pointer-events: none; }
 .flash.on { animation: flash 0.9s ease-out; }
 @keyframes flash { 0% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: 0.1; } 22% { opacity: 0.8; } 100% { opacity: 0; } }
 
-#home { position: absolute; inset: 0; transition: opacity 0.4s ease; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+#home { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transition: opacity 0.4s ease; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
 
 /* ---------- top bar ---------- */
 .topbar { position: absolute; left: 90px; right: 90px; top: 46px; height: 56px; display: flex; align-items: center; gap: 22px; }
@@ -135,7 +135,7 @@ h1 { font-size: 52px; font-weight: 500; letter-spacing: -0.02em; line-height: 1;
 
 /* ---------- overlays ---------- */
 .overlay {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(3, 6, 13, 0.55);
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; background: rgba(3, 6, 13, 0.55);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 body.overlay-on #home { visibility: hidden; }
@@ -198,7 +198,7 @@ body.overlay-on #home { visibility: hidden; }
 /* ---------- ambient ---------- */
 body.ambient-on #home { visibility: hidden; }
 body.ambient-on .scrim { opacity: 0.6; }
-.ambient { position: absolute; inset: 0; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); animation: fade-in 0.6s ease; }
+.ambient { position: absolute; top: 0; right: 0; bottom: 0; left: 0; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); animation: fade-in 0.6s ease; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .amb-time { position: absolute; left: 110px; bottom: 300px; font-size: 300px; font-weight: 150; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .amb-date { position: absolute; left: 122px; bottom: 236px; font-size: 38px; color: var(--fg2); }
@@ -206,7 +206,7 @@ body.ambient-on .scrim { opacity: 0.6; }
 .amb-wx svg { width: 68px; height: 68px; }
 .amb-wx span { font-weight: 600; }
 .amb-wx em { font-style: normal; color: var(--fg2); }
-.amb-exit { position: absolute; inset: 0; opacity: 0; }
+.amb-exit { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; }
 
 /* ---------- toast ---------- */
 .toast {
